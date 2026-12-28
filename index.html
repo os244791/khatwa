@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#fbeaea">
+<title>خطوة 2027</title>
+<meta name="claude:search" content="مخطط عربي لسنة 2027: صفحة يومية، دائرة عادات شهرية، تقويم هجري وميلادي، تحدي شهري، أهداف وقراءات وذكريات وتقييم. Arabic 2027 planner and habit tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbeaea;--card:#fffcf9;--ink:#5a2e38;--main:#a94f66;--gold:#f1dfb8;--line:#ecd9d6;color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px 90px}h1,h2{font-family:"Reem Kufi",sans-serif;color:var(--main);margin:8px 0}h2{font-size:18px}
+section{background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+input,textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
+input,textarea,select{width:100%}input[type=checkbox]{width:22px;height:22px;accent-color:var(--main);flex:none}
+.r{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.l{flex-wrap:nowrap}
+button{cursor:pointer}button.on{background:var(--main);color:var(--card)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0}svg{width:100%}path{cursor:pointer;stroke:var(--line);stroke-width:.6}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.g div{border:1px solid var(--line);border-radius:6px;padding:3px 0;line-height:1.3}.g small{display:block;font-size:10px;opacity:.7}.g .s{background:var(--gold)}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+const KEY='khatwa2027';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const M='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
+const C=['#dc98a2','#eebd92','#e5c566','#a7b784','#86b3a8','#93aecb','#bba3c6'];
+const pad=n=>String(n).padStart(2,'0');
+let now=new Date();if(now.getFullYear()!==2027)now=new Date(2027,0,1);
+let tab=0,m=now.getMonth(),d=now.getDate();
+const days=()=>new Date(2027,m+1,0).getDate();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const inp=(k,p)=>`<input data-k="${k}" value="${esc(S[k])}" placeholder="${p}" aria-label="${p}">`;
+const area=(k,p)=>`<textarea rows="3" data-k="${k}" placeholder="${p}" aria-label="${p}">${esc(S[k])}</textarea>`;
+const chk=k=>`<input type="checkbox" data-k="${k}" ${S[k]?'checked':''}>`;
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const list=(k,n,p)=>[...Array(n)].map((_,i)=>inp(k+i,p+' '+(i+1))).join('<div style="height:5px"></div>');
+const hearts=(k,t)=>`<div class="r">${t} ${[1,2,3,4,5].map(i=>`<button data-h="${k}" data-v="${i}">${S[k]>=i?'♥':'♡'}</button>`).join('')}</div>`;
+function hij(day){try{const o={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date(2027,m,day,12)).forEach(p=>o[p.type]=+p.value);return o}catch(e){return{}}}
+const occ=h=>h.month==9&&h.day==1?'رمضان':h.month==10&&h.day==1?'عيد الفطر':h.month==12&&h.day==10?'عيد الأضحى':h.month==12&&h.day==9?'عرفة':h.day>=13&&h.day<=15&&h.month!=9&&!(h.month==12&&h.day==13)?'أبيض':'';
+function ring(){const n=days(),p=(r,a)=>`${200+r*Math.sin(a)} ${200-r*Math.cos(a)}`;let h='';
+const step=Math.PI*1.65/n;
+for(let j=0;j<7;j++)for(let i=0;i<n;i++){const R=178-j*17,r=R-17,a=-i*step,b=a-step,k=`h${m}-${j}-${i+1}`;
+h+=`<path data-t="${k}" fill="${S[k]?C[j]:'transparent'}" d="M${p(R,a)}A${R} ${R} 0 0 0 ${p(R,b)}L${p(r,b)}A${r} ${r} 0 0 1 ${p(r,a)}Z"/>`}
+for(let i=0;i<n;i++){const [x,y]=p(189,-(i+.5)*step).split(' ');h+=`<text x="${x}" y="${+y+4}" font-size="10" text-anchor="middle" fill="currentColor">${i+1}</text>`}
+return `<svg viewBox="0 0 400 400" direction="ltr">${h}<text x="200" y="206" text-anchor="middle" font-size="22" fill="currentColor">${M[m]}</text></svg>`}
+const count=j=>[...Array(days())].filter((_,i)=>S[`h${m}-${j}-${i+1}`]).length;
+function today(){const k=`d${m}-${d}-`,dt=new Date(2027,m,d);let hj='';try{hj=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(dt)}catch(e){}
+return `<div class="r l"><button data-go="-1">السابق</button><h1 style="flex:1;text-align:center;font-size:20px">${new Intl.DateTimeFormat('ar',{weekday:'long'}).format(dt)} ${d} ${M[m]}</h1><button data-go="1">التالي</button></div><div style="text-align:center">${hj}</div>`
++sec('أهم 3 أولويات',list(k+'p',3,'أولوية'))
++sec('عاداتي اليوم',C.map((c,j)=>S['n'+j]?`<label class="r l" style="border-inline-start:5px solid ${c};padding-inline-start:8px">${chk(`h${m}-${j}-${d}`)} ${esc(S['n'+j])}</label>`:'').join('')||'اكتب عاداتك من تبويب «العادات» لتظهر هون.')
++sec('مهام اليوم',[0,1,2,3,4,5].map(i=>`<div class="r l">${chk(k+'x'+i)}${inp(k+'t'+i,'مهمة')}</div>`).join(''))
++sec('صلاتي ووردي','<div class="r">'+['الفجر','الظهر','العصر','المغرب','العشاء','أذكار الصباح','أذكار المساء'].map((x,i)=>`<label class="r">${chk(k+'s'+i)}${x}</label>`).join('')+'</div>'+inp(k+'w','وردي: السورة والصفحات'))
++sec('الماء والمزاج','<div class="r">'+[1,2,3,4,5,6,7,8].map(i=>`<button data-h="${k}water" data-v="${i}" class="${S[k+'water']>=i?'on':''}">${i}</button>`).join('')+`</div><select data-k="${k}mood" aria-label="المزاج">`+['مزاجي اليوم','😄','🙂','😐','🙁'].map(x=>`<option ${S[k+'mood']==x?'selected':''}>${x}</option>`).join('')+'</select>')
++sec('نعمة اليوم وملاحظاتي',inp(k+'g','نعمة اليوم')+area(k+'o','ملاحظات'))}
+function habits(){return sec('دائرة العادات',ring()+'<small>اضغط الخانة لتلوينها. الحلقة الخارجية هي العادة الأولى. ولأسهل تعليم، استعمل صفحة «اليوم».</small>')+sec('عاداتي السبع',C.map((c,j)=>`<div class="r l"><b style="color:${c}">●</b>${inp('n'+j,'عادة '+(j+1))}<span>${count(j)}/${days()}</span></div>`).join(''))}
+function month(){let cells='سبت أحد اثنين ثلاثا أربعا خميس جمعة'.split(' ').map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat((new Date(2027,m,1).getDay()+1)%7);
+for(let i=1;i<=days();i++){const h=hij(i),o=occ(h);cells+=`<div data-day="${i}" class="${o?'s':''}">${i}<small>${o||h.day||''}</small></div>`}
+return sec('التقويم',`<div class="g">${cells}</div><small>التواريخ الهجرية تقريبية حسب الرؤية. اضغط أي يوم لتفتح صفحته.</small>`)+sec('أهداف الشهر',list(`g${m}-`,3,'هدف'))}
+const IDEAS=['رتّب مكتبك','راجع محاضرة اليوم','امشِ ربع ساعة','ساعة بلا هاتف','اتصل بشخص تحبه','احفظ آية','تعلّم 5 كلمات إنكليزية','حضّر غراض بكرا','اقرأ 10 صفحات','حل 3 مسائل'];
+function challenge(){return sec('تحدي الشهر','<small>أفكار جاهزة، عدّلها متل ما بدك.</small>'+[...Array(days())].map((_,i)=>{const k=`c${m}-${i+1}`;return `<div class="r l">${chk(k+'x')}<span>${i+1}</span><input data-k="${k}" value="${esc(S[k]??IDEAS[i%10])}" aria-label="تحدي يوم ${i+1}"></div>`}).join(''))}
+function more(){return sec('تقييم الأسابيع',[1,2,3,4,5].map(i=>hearts(`w${m}-${i}`,'أسبوع '+i)).join(''))
++sec('تقييم الشهر',['ديني','نفسي','صحتي','علاقاتي','دراستي'].map((x,i)=>hearts(`v${m}-${i}`,x)).join('')+area(`v${m}good`,'شو نجح؟')+area(`v${m}next`,'تركيزي للشهر الجاي'))
++sec('قراءاتي',list(`b${m}-`,3,'كتاب')+area(`b${m}q`,'اقتباسات وشو تعلمت'))
++sec('ذكريات الشهر',inp(`e${m}a`,'أجمل لحظة')+inp(`e${m}b`,'أشخاص أسعدوني')+inp(`e${m}c`,'شي جربته لأول مرة'))
++sec('سنتي 2027',area('yg','أهدافي للسنة')+area('yd','دعواتي')+area('yw','كتب ومشاهدات بدي ياها')+area('yh','وقفة نص السنة')+area('ye','حصاد السنة: خمس نعم'))
++sec('نسخة احتياطية','<textarea id="bk" rows="3" aria-label="النسخة الاحتياطية"></textarea><div class="r"><button id="ex">أظهر نسختي لأنسخها</button><button id="im">استرجع من النص</button></div><div id="msg" role="status"></div>')}
+const TH=[['وردي','#fbeaea','#a94f66','#5a2e38','#ecd9d6'],['أزرق','#e6f3fc','#2f6f9f','#23465e','#cfe3f2'],['أصفر','#fff7d6','#8a6a0f','#54461c','#efe2b0'],['أخضر','#e9f6e6','#417a45','#2b482e','#d1e6cc'],['برتقالي','#ffeddd','#ad5a1f','#5c3820','#f4d8c0']];
+const T=[['اليوم',today],['العادات',habits],['الشهر',month],['التحدي',challenge],['المزيد',more]];
+function draw(){const c=TH[S.th]||TH[0];['bg','main','ink','line'].forEach((v,i)=>document.documentElement.style.setProperty('--'+v,c[i+1]));
+app.innerHTML=(tab?'':'<div class="r" style="justify-content:center">'+TH.map((x,i)=>`<button data-th="${i}" aria-label="لون ${x[0]}" style="background:${x[1]};border:3px solid ${x[2]};width:34px;height:34px;border-radius:50%"></button>`).join('')+'</div>')+(tab?`<h1>خطوة 2027</h1><select id="ms" aria-label="الشهر">${M.map((x,i)=>`<option value="${i}" ${i==m?'selected':''}>${x}</option>`).join('')}</select>`:'')+T[tab][1]();
+nav.innerHTML=T.map((t,i)=>`<button data-tab="${i}" class="${i==tab?'on':''}">${t[0]}</button>`).join('')}
+addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(k){S[k]=t.type==='checkbox'?t.checked:t.value;save()}});
+addEventListener('change',e=>{if(e.target.id==='ms'){m=+e.target.value;d=1;draw()}});
+addEventListener('click',e=>{const t=e.target.closest('button,path,[data-day]');if(!t)return;const a=t.dataset;
+if(a.th){S.th=+a.th;save()}else if(a.tab){tab=+a.tab;scrollTo(0,0)}else if(a.t){S[a.t]=!S[a.t];save()}else if(a.h){S[a.h]=S[a.h]==a.v?a.v-1:+a.v;save()}
+else if(a.day){d=+a.day;tab=0;scrollTo(0,0)}else if(a.go){const x=new Date(2027,m,d+ +a.go);if(x.getFullYear()==2027){m=x.getMonth();d=x.getDate()}}
+else if(t.id==='ex'){bk.value=JSON.stringify(S);bk.select();return}
+else if(t.id==='im'){try{const o=JSON.parse(bk.value);if(!o||typeof o!=='object')throw 0;S=o;save();msg.textContent='تم الاسترجاع'}catch(x){msg.textContent='النص مو نسخة صحيحة، الصقه كامل'}return}
+else return;draw()});
+draw();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
